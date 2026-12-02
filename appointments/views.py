@@ -2,9 +2,9 @@ import logging
 from datetime import date, timedelta
 
 from django.db import IntegrityError
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.db import transaction
 
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
@@ -24,6 +24,7 @@ from .serializers import (
 from accounts.models import DoctorProfile
 from .models import DoctorSchedule, Appointment, AppointmentSlot
 from .services.appointment import AppointmentServices
+from .services.reminders import schedule_appointment_reminders
 from .permissions import IsPatientOrReceptionist, CanManageAppointment
 from .filters import AppointmentFilter
 
@@ -167,6 +168,33 @@ class AppointmentModelViewSet(ModelViewSet):
 
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
+    def perform_create(self, serializer):
+        appointment = serializer.save()
+        transaction.on_commit(
+            lambda: schedule_appointment_reminders(appointment)
+        )
+
+    def perform_update(self, serializer):
+        old_date = serializer.instance.appointment_date
+        old_slot = serializer.instance.slot_id
+        old_status = serializer.instance.status
+
+        appointment = serializer.save()
+
+        scheduling_changed = (
+            old_date != appointment.appointment_date
+            or old_slot != appointment.slot_id
+            or old_status != appointment.status
+        )
+
+        if scheduling_changed:
+            transaction.on_commit(
+                lambda: schedule_appointment_reminders(appointment)
+            )
+        logger.info("appointment-updated")
+
+
+        
     @action(
         detail=False,
         methods=["get"],

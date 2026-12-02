@@ -52,7 +52,7 @@ Content-Type: application/json
 
 POST http://localhost:8000/api/staff/ HTTP/1.1
 Content-Type: application/json
-X-CSRFToken: Eamur1SM3UAQoZl1H9MXSFvAv8hVNrR2
+X-CSRFToken: 4DU1fmx8ZsiWda5mLIU4dH3pC7GA2iad
 
 {
     "role": "REC",
@@ -71,6 +71,6 @@ X-CSRFToken: Eamur1SM3UAQoZl1H9MXSFvAv8hVNrR2
 
 ###
 
-POST http://localhost:8000/api/staff/verify-email/?token=eyJ1c2VyX2lkIjoiNTJiODg1YzEtYjlhZS00NDgxLWIzZTgtZGIxMmUyNTFlMGRmIn0:1xURC0:njBz3nJs7lV7onhRmy_kcJ6ngljBsJqyWN9ZbuqSzz8
+POST http://localhost:8000/api/staff/verify-email/?token=eyJ1c2VyX2lkIjoiZTA3N2Q4MDktOGMxMi00NjNhLWFhNjctYTE3NjQyOGU5ZGViIn0:1xY2jn:UqCh5Wn_BwMoGx1Xou1d2HJDXyW8Nny1pkUdnZB58-o
 Content-Type: application/json
-X-CSRFToken: Eamur1SM3UAQoZl1H9MXSFvAv8hVNrR2
+X-CSRFToken: 4DU1fmx8ZsiWda5mLIU4dH3pC7GA2iad

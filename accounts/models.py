@@ -24,7 +24,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     user_id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     email = models.EmailField(unique=True)
     phone_number = models.CharField(max_length=14, unique=True)
-    username = models.CharField(max_length=50, default="")
+    username = models.CharField(max_length=50, default="", blank=True)
     role = models.CharField(choices=RoleChoices.choices, null=True)
 
     first_name = models.CharField(max_length=50)

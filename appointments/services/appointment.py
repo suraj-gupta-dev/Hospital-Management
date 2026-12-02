@@ -20,7 +20,7 @@ BOOKING_WINDOW_DAYS = getattr(
 )
 
 
-class AppointmentServices:
+class AppointmentIDService:
     """Handles generation of unique appointment IDs."""
 
     PREFIX = "APT"
@@ -57,6 +57,7 @@ class AppointmentServices:
         create_appointment({"x": 1})                  # ❌ TypeError
     """
 
+class AppointmentServices:
     @staticmethod
     def validate_booking_date(appointment_date):
         today = timezone.localdate()

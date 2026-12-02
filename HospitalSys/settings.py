@@ -2,6 +2,8 @@ import environ
 from pathlib import Path
 from django.utils.timezone import timedelta
 
+from celery.schedules import crontab
+
 
 from .logging import LOGGING
 
@@ -48,6 +50,7 @@ INSTALLED_APPS = [
     "django_filters",
     'rest_framework.authtoken',
     'rest_framework_simplejwt',
+    'django_celery_beat',
 ]
 
 
@@ -253,3 +256,15 @@ MAILERS = {
 }
 
 APPOINTMENT_BOOKING_WINDOW_DAYS = 7
+
+
+# --- Celery Configuration ---
+CELERY_BROKER_URL = 'redis://:redisredis@localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://:redisredis@localhost:6379/1'
+
+CELERY_BEAT_SCHEDULE = {
+    "send-appointment-reminder-every-minute": {
+        "task": "appointments.tasks.send_due_appointment_reminders",
+        "schedule": crontab(minute="*")
+    }
+}

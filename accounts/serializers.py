@@ -10,7 +10,8 @@ from .models import (
     LabTechnicianProfile, CashierProfile
 )
 
-from .utils import StaffEmailVerificationService as SEV
+# from .utils import StaffEmailVerificationService as SEV
+from .tasks import send_verification_email
 
 
 
@@ -352,8 +353,15 @@ class StaffCreateSerializer(serializers.Serializer):
 
         # Send the email only after the database transaction commits.
         request = self.context["request"]
+        scheme = request.scheme
+        host = request.get_host()
+
         transaction.on_commit(
-            lambda: SEV.send_verification_email(request, user)
+            lambda: send_verification_email.delay(
+                user_id=user.user_id,
+                scheme=scheme,
+                host=host,
+            )
         )
         return {"user": user, "profile": profile}
     

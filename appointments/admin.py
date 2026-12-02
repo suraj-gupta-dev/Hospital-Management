@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import DoctorSchedule, Appointment, AppointmentSlot, BookingSettings
+from .models import DoctorSchedule, Appointment, AppointmentSlot, BookingSettings, AppointmentReminder
 
 
 class AppointmentAdmin(admin.ModelAdmin):
@@ -12,3 +12,4 @@ admin.site.register(DoctorSchedule)
 admin.site.register(Appointment, AppointmentAdmin)
 admin.site.register(AppointmentSlot)
 admin.site.register(BookingSettings)
+admin.site.register(AppointmentReminder)

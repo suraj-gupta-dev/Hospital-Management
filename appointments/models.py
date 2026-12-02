@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 
 from hospital.models import Department
 from accounts.models import DoctorProfile, PatientProfile
-from .services.appointment import AppointmentServices
+from .services.appointment import AppointmentIDService
 
 
 
@@ -41,7 +41,7 @@ class DoctorSchedule(models.Model):
             })
 
     def __str__(self):
-        return f"{self.day_of_week}-{self.start_time}:{self.end_time}"
+        return f"{self.get_day_of_week_display()}-{self.start_time}:{self.end_time}"
 
 
 class AppointmentSlot(models.Model):
@@ -109,7 +109,7 @@ class Appointment(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.appointment_number:
-            self.appointment_number = AppointmentServices.generate(
+            self.appointment_number = AppointmentIDService.generate(
                 self.department.code
             )
         super().save(*args, **kwargs)
@@ -134,3 +134,38 @@ class BookingSettings(models.Model):
         if obj.closed_until and now > obj.closed_until:
             return False
         return True
+
+
+class AppointmentReminder(models.Model):
+    class ReminderType(models.TextChoices):
+        DAY_BEFORE = "DAY_BEFORE", "24 Hours Before"
+        HOUR_BEFORE = "HOUR_BEFORE", "1 Hour Before"
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        PROCESSING = "PROCESSING", "Processing"
+        SENT = "SENT", "Sent"
+        FAILED = "FAILED", "Failed"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    appointment = models.ForeignKey(Appointment, on_delete=models.CASCADE, related_name="reminders")
+    reminder_type = models.CharField(max_length=20, choices=ReminderType.choices)
+    status = models.CharField(max_length=20, choices=ReminderType.choices, default=Status.PENDING)
+    scheduled_for = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["appointment", "reminder_type"],
+                name="unique_appointment_reminder"
+            )
+        ]
+        ordering = ["scheduled_for"]
+
+    def __str__(self):
+        return f"{self.appointment.appointment_number}-{self.get_reminder_type_display()}"
