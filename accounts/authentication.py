@@ -3,6 +3,11 @@ from django.utils import timezone
 from django.contrib.auth import authenticate
 from django.db import transaction
 from django.db.models import Q
+from django.conf import settings
+
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework.authentication import CSRFCheck
+from rest_framework import exceptions
 
 from auditlogs.models import AuditLog
 from auditlogs.services import AuditLogsServices
@@ -94,3 +99,21 @@ def authenticate_with_lockout(request, identifier, password):
     ])
 
     return None, False
+
+
+class CookieJWTAuthentication(JWTAuthentication):
+    def authenticate(self, request):
+        raw_token = request.COOKIES.get(settings.ACCESS_COOKIE_NAME)
+        if raw_token is None:
+            return None
+        validated = self.get_validated_token(raw_token) # raise 401 if expired
+        self.enforce_csrf(request)
+        return self.get_user(validated), validated
+
+    def enforce_csrf(self, request):
+        # Cookies are sent automatically, so POST/PUT/PATCH/DELETE need CSRF protection
+        check = CSRFCheck(lambda r: None)
+        check.process_request(request)
+        reason = check.process_view(request, None, (), {})
+        if reason:
+            raise exceptions.PermissionDenied(f"CSRF Failed: {reason}")

@@ -2,10 +2,16 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from . import views
+from .viewsjwt import LoginView, LogoutView, RefreshView
 
 
 
 urlpatterns = [
+    # cookie jwt authentication
+    path("auth/login/", LoginView.as_view()),
+    path("auth/refresh/", RefreshView.as_view()),
+    path("auth/logout/", LogoutView.as_view()),
+
     path("register/", views.UserCreateAPIView.as_view(), name="register"),
     path("login/", views.LoginGenericAPIView.as_view(), name="login"),
     path("logout/", views.LogoutAPIView.as_view(), name="logout"),

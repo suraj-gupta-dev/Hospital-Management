@@ -18,4 +18,5 @@ urlpatterns = [
     path("api/", include("hospital.urls")),
     path("api/", include("appointments.urls")),
     path("api/", include("auditlogs.urls")),
+    path("api/", include("clinical.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

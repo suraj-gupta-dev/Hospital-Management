@@ -10,8 +10,6 @@ from .services.appointment import AppointmentIDService
 
 
 
-
-
 class DoctorSchedule(models.Model):
     class WeekDay(models.IntegerChoices):
         MONDAY    = 0, "Monday"
@@ -169,3 +167,4 @@ class AppointmentReminder(models.Model):
 
     def __str__(self):
         return f"{self.appointment.appointment_number}-{self.get_reminder_type_display()}"
+
